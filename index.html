@@ -1,0 +1,2762 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi GW INSTEK AFG-2005 & GOS-622G — Modul Praktikum Bab 8</title>
+<style>
+  :root {
+    --chassis: #e3e5e8;
+    --chassis-dark: #c9cdd3;
+    --chassis-border: #9da3ad;
+    --panel-inset: #d4d8de;
+    --ink: #1e242b;
+    --muted: #525b66;
+    --accent-orange: #e86b1c;
+    --accent-blue: #1565c0;
+    --crt-bg: #1c5b78;
+    --crt-grid: #0e384d;
+    --trace-glow: #e9ffdf;
+    --afg-bg: #11161d;
+    --afg-cyan: #c8f3ff;
+  }
+
+  * { box-sizing: border-box; user-select: none; }
+
+  body {
+    margin: 0;
+    padding: 16px;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at top, #1f2937 0%, #0f172a 100%);
+    color: #f1f5f9;
+    min-height: 100vh;
+  }
+
+  .app-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Header & Wiring Bar */
+  .top-bar {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+  }
+
+  .title-block h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.3px;
+  }
+  .title-block p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  .wiring-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .cable-box {
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .cable-box label {
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+  .cable-box select {
+    background: #0f172a;
+    color: #e2e8f0;
+    border: 1px solid #64748b;
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .probe-toggle {
+    display: inline-flex;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid #64748b;
+  }
+  .probe-toggle button {
+    background: #0f172a;
+    color: #94a3b8;
+    border: none;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .probe-toggle button.active {
+    background: #0284c7;
+    color: #fff;
+  }
+
+  .helper-btn {
+    background: #334155;
+    color: #f8fafc;
+    border: 1px solid #64748b;
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .helper-btn:hover { background: #475569; }
+  .helper-btn.active { background: #0d9488; border-color: #2dd4bf; }
+
+  /* Instruments Workbench */
+  .workbench {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  @media (min-width: 1300px) {
+    .workbench {
+      grid-template-columns: 520px 1fr;
+      align-items: start;
+    }
+  }
+
+  /* ================== AFG-2005 STYLING ================== */
+  .afg-chassis {
+    background: linear-gradient(180deg, #eceef1 0%, #d8dce2 100%);
+    border: 2px solid #8c939e;
+    border-radius: 10px;
+    padding: 12px 14px 16px;
+    color: var(--ink);
+    box-shadow: 0 18px 35px rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,255,255,0.8);
+    position: relative;
+  }
+
+  .afg-main-grid {
+    display: grid;
+    grid-template-columns: 205px 52px 1fr 78px;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 600px) {
+    .afg-main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* AFG Left Screen Bezel */
+  .afg-screen-bezel {
+    background: #22262c;
+    border-radius: 6px;
+    padding: 8px 10px 10px;
+    border-bottom: 4px solid var(--accent-orange);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.8);
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .gw-logo {
+    font-weight: 900;
+    font-size: 13px;
+    color: #e2e8f0;
+    letter-spacing: 0.5px;
+  }
+  .gw-logo span { color: var(--accent-orange); text-decoration: underline; }
+  .afg-model {
+    font-size: 11px;
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+  .afg-sub {
+    font-size: 8px;
+    color: #94a3b8;
+  }
+
+  .afg-lcd {
+    background: var(--afg-bg);
+    border: 2px solid #090d12;
+    border-radius: 4px;
+    height: 168px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    font-family: 'Consolas', 'Courier New', monospace;
+  }
+
+  .afg-lcd.off {
+    background: #0b0e12;
+  }
+  .afg-lcd.off * { opacity: 0; }
+
+  .afg-lcd-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .wave-badge {
+    background: #d9e2b3;
+    color: #111;
+    border-radius: 3px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .afg-status-badges {
+    display: flex;
+    gap: 4px;
+    font-size: 9px;
+  }
+  .status-pill {
+    padding: 2px 4px;
+    border-radius: 2px;
+    border: 1px solid #334155;
+    color: #94a3b8;
+    font-weight: 700;
+  }
+  .status-pill.on {
+    background: #facc15;
+    color: #111;
+    border-color: #fde047;
+  }
+  .status-pill.shift-on {
+    background: #2563eb;
+    color: #fff;
+    border-color: #60a5fa;
+  }
+
+  .lcd-box {
+    border: 1px solid #607d8b;
+    border-radius: 4px;
+    padding: 4px 6px;
+    position: relative;
+    cursor: pointer;
+  }
+  .lcd-box.active {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 1px #38bdf8, inset 0 0 10px rgba(56, 189, 248, 0.15);
+  }
+  .lcd-label {
+    font-size: 9px;
+    color: #93c5fd;
+    position: absolute;
+    bottom: 2px;
+    left: 5px;
+  }
+  .lcd-val {
+    text-align: right;
+    color: var(--afg-cyan);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .lcd-freq-val { font-size: 20px; line-height: 24px; padding-bottom: 4px; }
+  .lcd-bottom-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+  .lcd-sub-val { font-size: 13px; line-height: 18px; padding-bottom: 8px; }
+  .lcd-unit { font-size: 9px; color: #cbd5e1; margin-left: 2px; }
+  .lcd-cursor {
+    border-bottom: 2px solid #facc15;
+    color: #fde047;
+  }
+
+  /* AFG Softkeys */
+  .afg-func-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 4px 0;
+    gap: 4px;
+  }
+  .afg-pill-btn {
+    background: linear-gradient(180deg, #f3f4f6 0%, #cfd5dc 100%);
+    border: 1px solid #7f8794;
+    border-radius: 12px;
+    height: 22px;
+    font-size: 9px;
+    font-weight: 700;
+    color: #1e293b;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+  .afg-pill-btn:active { transform: translateY(1px); }
+  .afg-pill-btn.active {
+    background: linear-gradient(180deg, #bae6fd 0%, #7dd3fc 100%);
+    border-color: #0284c7;
+  }
+  .arb-label {
+    text-align: center;
+    font-size: 9px;
+    font-weight: 700;
+    color: #475569;
+  }
+
+  /* AFG Keypad & Knob Area */
+  .afg-center-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .keypad-knob-top {
+    display: grid;
+    grid-template-columns: 1fr 78px;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .num-btn {
+    background: linear-gradient(180deg, #ffffff 0%, #d8dde4 100%);
+    border: 1px solid #7f8794;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    margin: 0 auto;
+    font-size: 11px;
+    font-weight: 700;
+    color: #111827;
+    cursor: pointer;
+    box-shadow: 0 2px 3px rgba(0,0,0,0.2);
+  }
+  .num-btn:active { transform: translateY(1px); }
+
+  .knob-enter-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .afg-rotary {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #d1d5db, #9ca3af 65%, #6b7280 100%);
+    border: 2px solid #4b5563;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.35), inset 0 1px 2px rgba(255,255,255,0.7);
+    position: relative;
+    cursor: grab;
+  }
+  .afg-rotary::after {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: #6b7280;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.6);
+  }
+
+  .arrow-pair {
+    display: flex;
+    gap: 4px;
+  }
+  .mini-pill {
+    background: linear-gradient(180deg, #f8fafc, #cbd5e1);
+    border: 1px solid #64748b;
+    border-radius: 10px;
+    padding: 2px 8px;
+    font-size: 9px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .enter-btn {
+    width: 100%;
+    background: linear-gradient(180deg, #f8fafc, #cbd5e1);
+    border: 1px solid #64748b;
+    border-radius: 10px;
+    padding: 3px 0;
+    font-size: 9px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .output-btn {
+    width: 100%;
+    background: linear-gradient(180deg, #fef08a, #eab308);
+    border: 1px solid #a16207;
+    border-radius: 12px;
+    padding: 4px 0;
+    font-size: 9px;
+    font-weight: 800;
+    color: #1e293b;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+  }
+  .output-btn.active {
+    background: linear-gradient(180deg, #fde047, #f59e0b);
+    box-shadow: 0 0 10px #facc15, inset 0 0 4px #fff;
+  }
+
+  .unit-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    align-items: center;
+  }
+  .unit-btn {
+    background: linear-gradient(180deg, #64748b, #334155);
+    color: #fff;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 4px 2px;
+    font-size: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .unit-btn.shift {
+    background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+    border-color: #1e3a8a;
+  }
+  .unit-btn.shift.active {
+    box-shadow: 0 0 8px #60a5fa;
+  }
+
+  /* AFG Right Output & Power */
+  .afg-right-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 1px solid #b8bec7;
+    padding-left: 6px;
+  }
+  .sec-title {
+    font-size: 9px;
+    font-weight: 800;
+    color: #334155;
+    letter-spacing: 0.4px;
+  }
+  .bnc-jack {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #334155 28%, #cbd5e1 30%, #94a3b8 75%, #475569 100%);
+    border: 2px solid #475569;
+    position: relative;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .bnc-jack::after {
+    content: '';
+    position: absolute;
+    inset: 13px;
+    border-radius: 50%;
+    background: #111;
+    border: 1px solid #cbd5e1;
+  }
+  .bnc-jack.connected::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid #10b981;
+    box-shadow: 0 0 8px #10b981;
+  }
+  .bnc-label {
+    font-size: 8px;
+    font-weight: 700;
+    color: #475569;
+    margin-top: 2px;
+  }
+
+  .power-push {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffffff, #d1d5db);
+    border: 2px solid #64748b;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .power-push.on {
+    border-color: #16a34a;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+  }
+
+  /* ================== GOS-622G OSCILLOSCOPE STYLING ================== */
+  .scope-chassis {
+    background: linear-gradient(180deg, #e7e9ec 0%, #d4d8de 100%);
+    border: 2px solid #8a919c;
+    border-radius: 10px;
+    padding: 12px 14px 14px;
+    color: var(--ink);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.85);
+  }
+
+  .scope-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #b8bec7;
+  }
+  .scope-brand {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .scope-brand .gw-logo { color: #334155; font-size: 16px; }
+  .scope-model { font-size: 15px; font-weight: 800; color: #64748b; letter-spacing: 0.5px; }
+  .scope-spec { font-size: 10px; color: #64748b; font-weight: 600; }
+
+  .scope-body {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 960px) {
+    .scope-body {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* CRT Left Column */
+  .crt-column {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .crt-bezel {
+    background: #ced3da;
+    border: 2px solid #9ba2ad;
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.22);
+  }
+
+  .crt-screen-wrap {
+    position: relative;
+    background: #0d3242;
+    border: 4px solid #3c424a;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: inset 0 0 24px rgba(0,0,0,0.75);
+    aspect-ratio: 10 / 8;
+  }
+
+  canvas#crtCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .crt-bottom-controls {
+    background: #cfd4db;
+    border: 1px solid #adb4be;
+    border-radius: 6px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cal-terminal-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .cal-hook {
+    width: 24px;
+    height: 16px;
+    border: 2px solid #475569;
+    border-radius: 4px;
+    background: #94a3b8;
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cal-hook::after {
+    content: '';
+    width: 10px;
+    height: 4px;
+    background: #e2e8f0;
+    border-radius: 2px;
+  }
+  .cal-hook.active {
+    border-color: #10b981;
+    box-shadow: 0 0 8px #10b981;
+  }
+
+  /* Scope Right Controls Grid */
+  .scope-controls-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .scope-sections-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 122px 118px;
+    gap: 8px;
+  }
+
+  @media (max-width: 680px) {
+    .scope-sections-row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .scope-group {
+    background: rgba(255,255,255,0.28);
+    border: 1px solid #aeb5bf;
+    border-radius: 6px;
+    padding: 6px 6px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+  }
+
+  .group-banner {
+    width: 100%;
+    text-align: center;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #fff;
+    background: #475569;
+    border-radius: 3px;
+    padding: 2px 0;
+  }
+
+  .knob-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .knob-label {
+    font-size: 8px;
+    font-weight: 800;
+    color: #1e293b;
+    text-align: center;
+    line-height: 1.1;
+  }
+  .micro-note {
+    font-size: 7px;
+    font-weight: 700;
+    color: #475569;
+  }
+
+  /* Generic Continuous Knob */
+  .knob {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #cbd5e1 70%, #94a3b8);
+    border: 1.5px solid #64748b;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    position: relative;
+    cursor: ns-resize;
+  }
+  .knob.small { width: 24px; height: 24px; }
+  .knob-pointer {
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    width: 2px;
+    height: 10px;
+    background: #1e293b;
+    transform-origin: 50% 12px;
+    transform: translateX(-50%) rotate(0deg);
+    border-radius: 1px;
+  }
+  .knob.small .knob-pointer {
+    height: 8px;
+    transform-origin: 50% 9px;
+  }
+
+  /* Large Stepped Rotary Dial (VOLTS/DIV & TIME/DIV) */
+  .dial-container {
+    position: relative;
+    width: 108px;
+    height: 108px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 2px 0;
+  }
+  .dial-container.time-dial {
+    width: 116px;
+    height: 116px;
+  }
+  .dial-tick-label {
+    position: absolute;
+    font-size: 8px;
+    font-weight: 800;
+    color: #1e293b;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    padding: 1px 2px;
+    border-radius: 2px;
+    z-index: 2;
+  }
+  .dial-tick-label:hover {
+    background: #0284c7;
+    color: #fff;
+  }
+  .dial-tick-label.active {
+    color: #b91c1c;
+    text-decoration: underline;
+  }
+  .dial-knob {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #d1d5db 70%, #9ca3af);
+    border: 2px solid #475569;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.32);
+    position: relative;
+    cursor: pointer;
+    z-index: 1;
+  }
+  .dial-knob-line {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    width: 3px;
+    height: 22px;
+    background: #1e293b;
+    transform-origin: 50% 24px;
+    transform: translateX(-50%) rotate(0deg);
+    border-radius: 2px;
+  }
+
+  /* Pushbuttons & Slide Switches */
+  .push-btn {
+    background: linear-gradient(180deg, #f8fafc, #cbd5e1);
+    border: 1px solid #64748b;
+    border-radius: 3px;
+    padding: 2px 6px;
+    font-size: 8px;
+    font-weight: 800;
+    color: #1e293b;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+  .push-btn.pressed {
+    background: linear-gradient(180deg, #94a3b8, #cbd5e1);
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.45);
+    border-color: #0284c7;
+    color: #0f172a;
+  }
+  .push-btn.blue-tag {
+    background: #0284c7;
+    color: #fff;
+    border-color: #0369a1;
+  }
+
+  .slide-switch {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: #cbd5e1;
+    border: 1px solid #64748b;
+    border-radius: 4px;
+    padding: 2px;
+  }
+  .slide-opt {
+    font-size: 7px;
+    font-weight: 800;
+    padding: 2px 4px;
+    border-radius: 2px;
+    cursor: pointer;
+    text-align: center;
+    color: #334155;
+  }
+  .slide-opt.active {
+    background: #1e293b;
+    color: #fff;
+  }
+
+  .led-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #475569;
+    border: 1px solid #1e293b;
+  }
+  .led-dot.green.on {
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+  }
+  .led-dot.red.on {
+    background: #ef4444;
+    box-shadow: 0 0 8px #ef4444;
+  }
+
+  .scope-bnc-footer {
+    background: #cfd4db;
+    border: 1px solid #aeb5bf;
+    border-radius: 6px;
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .bnc-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ================== MODUL PRAKTIKUM & TABEL 8.4 ================== */
+  .lab-panel {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+  }
+
+  .tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    background: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: #0284c7;
+    color: #fff;
+    border-color: #38bdf8;
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .checklist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 10px;
+  }
+
+  .step-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-left: 4px solid #64748b;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .step-card.done {
+    border-left-color: #22c55e;
+    background: rgba(22, 163, 74, 0.12);
+  }
+  .step-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: #334155;
+    color: #cbd5e1;
+    white-space: nowrap;
+  }
+  .step-card.done .step-badge {
+    background: #16a34a;
+    color: #fff;
+  }
+
+  .exp-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .exp-card {
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .exp-card h4 { margin: 0; font-size: 13px; color: #38bdf8; }
+  .exp-card p { margin: 0; font-size: 12px; color: #cbd5e1; }
+  .exp-actions { display: flex; gap: 6px; }
+  .exp-actions button {
+    flex: 1;
+    padding: 6px 8px;
+    border-radius: 5px;
+    border: none;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-set { background: #0284c7; color: #fff; }
+  .btn-save { background: #16a34a; color: #fff; }
+
+  /* Tabel Laporan 8.4 */
+  .report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+  .report-table th, .report-table td {
+    border: 1px solid #475569;
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  .report-table th {
+    background: #1e293b;
+    color: #93c5fd;
+    font-weight: 700;
+  }
+  .report-table tr:nth-child(even) { background: rgba(30, 41, 59, 0.45); }
+
+  .mini-crt-thumb {
+    background: #0d3242;
+    border: 1px solid #475569;
+    border-radius: 4px;
+    display: block;
+  }
+
+  .readout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .readout-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .readout-card h4 { margin: 0 0 6px; color: #38bdf8; font-size: 13px; }
+  .readout-val { font-size: 18px; font-weight: 700; color: #facc15; font-family: monospace; }
+  .readout-formula { font-size: 12px; color: #94a3b8; margin-top: 4px; line-height: 1.4; }
+</style>
+</head>
+<body>
+<div class="app-container">
+
+  <!-- Top Bar & Probe Connections -->
+  <div class="top-bar">
+    <div class="title-block">
+      <h1>Simulasi Praktikum: Function Generator AFG-2005 &amp; Osiloskop GOS-622G</h1>
+      <p>Sesuai Modul Praktikum Bab 8 (Hal. 43–50) • Terminal Kalibrasi 2Vp-p (1 kHz) • Kondisi Foto Awal: Sinus 150 Hz, 5 Vpp</p>
+    </div>
+
+    <div class="wiring-controls">
+      <div class="cable-box">
+        <label>Probe CH1:</label>
+        <select id="ch1SourceSelect">
+          <option value="AFG" selected>AFG-2005 MAIN Output</option>
+          <option value="CAL">Terminal CAL 2Vp-p (1kHz)</option>
+          <option value="OPEN">Terlepas (Open)</option>
+        </select>
+        <div class="probe-toggle">
+          <button id="ch1ProbeX1" class="active" onclick="setProbe('ch1', 1)">X1</button>
+          <button id="ch1ProbeX10" onclick="setProbe('ch1', 10)">X10</button>
+        </div>
+      </div>
+
+      <div class="cable-box">
+        <label>Probe CH2:</label>
+        <select id="ch2SourceSelect">
+          <option value="OPEN" selected>Terlepas (Open)</option>
+          <option value="CAL">Terminal CAL 2Vp-p (1kHz)</option>
+          <option value="AFG">AFG-2005 MAIN Output</option>
+        </select>
+        <div class="probe-toggle">
+          <button id="ch2ProbeX1" class="active" onclick="setProbe('ch2', 1)">X1</button>
+          <button id="ch2ProbeX10" onclick="setProbe('ch2', 10)">X10</button>
+        </div>
+      </div>
+
+      <button id="toggleOverlayBtn" class="helper-btn active" onclick="toggleOverlay()">Bantu Ukur Div: ON</button>
+    </div>
+  </div>
+
+  <!-- Main Instruments Workbench -->
+  <div class="workbench">
+
+    <!-- ==================== GW INSTEK AFG-2005 ==================== -->
+    <div class="afg-chassis">
+      <div class="afg-main-grid">
+
+        <!-- Screen Bezel -->
+        <div class="afg-screen-bezel">
+          <div class="brand-row">
+            <div class="gw-logo">G<span>W</span>INSTEK</div>
+            <div class="afg-model">AFG-2005</div>
+            <div class="afg-sub">Arbitrary Function Generator</div>
+          </div>
+
+          <div id="afgLcd" class="afg-lcd">
+            <div class="afg-lcd-top">
+              <div id="lcdWaveBadge" class="wave-badge">∿ SINE</div>
+              <div class="afg-status-badges">
+                <span id="lcdLoadBadge" class="status-pill">High-Z</span>
+                <span id="lcdShiftBadge" class="status-pill" style="display:none;">SHIFT</span>
+                <span id="lcdOutBadge" class="status-pill on">OUT ON</span>
+              </div>
+            </div>
+
+            <div id="boxFreq" class="lcd-box active" onclick="selectAfgParam('FREQ')">
+              <div id="lcdFreqVal" class="lcd-val lcd-freq-val">150.0 <span class="lcd-unit">Hz</span></div>
+              <div class="lcd-label">FREQ</div>
+            </div>
+
+            <div class="lcd-bottom-row">
+              <div id="boxAmpl" class="lcd-box" onclick="selectAfgParam('AMPL')">
+                <div id="lcdAmplVal" class="lcd-val lcd-sub-val">5.000 <span class="lcd-unit">Vpp</span></div>
+                <div class="lcd-label">AMPL</div>
+              </div>
+              <div id="boxOfst" class="lcd-box" onclick="selectAfgParam('OFST')">
+                <div id="lcdOfstVal" class="lcd-val lcd-sub-val">0.00 <span class="lcd-unit">V</span></div>
+                <div class="lcd-label" id="lcdOfstLabel">OFST</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Function Softkeys -->
+        <div class="afg-func-col">
+          <button class="afg-pill-btn" id="btnFunc" onclick="cycleAfgWave()">FUNC</button>
+          <button class="afg-pill-btn active" id="btnFreq" onclick="selectAfgParam('FREQ')">FREQ</button>
+          <button class="afg-pill-btn" id="btnAmpl" onclick="selectAfgParam('AMPL')">AMPL</button>
+          <button class="afg-pill-btn" id="btnOfst" onclick="selectAfgParam('OFST')">OFST</button>
+          <button class="afg-pill-btn" id="btnDuty" onclick="selectAfgParam('DUTY')">DUTY</button>
+          <button class="afg-pill-btn" onclick="afgToast('Mode ARB: Gunakan SINE/SQUARE/TRIANGLE')">Point</button>
+          <button class="afg-pill-btn" onclick="afgToast('Mode ARB: Value siap')">Value</button>
+          <div class="arb-label">ARB</div>
+        </div>
+
+        <!-- Numpad, Rotary Knob, Output & Unit Row -->
+        <div class="afg-center-panel">
+          <div class="keypad-knob-top">
+            <div class="numpad">
+              <button class="num-btn" onclick="pressDigit('7')">7</button>
+              <button class="num-btn" onclick="pressDigit('8')">8</button>
+              <button class="num-btn" onclick="pressDigit('9')">9</button>
+              <button class="num-btn" onclick="pressDigit('4')">4</button>
+              <button class="num-btn" onclick="pressDigit('5')">5</button>
+              <button class="num-btn" onclick="pressDigit('6')">6</button>
+              <button class="num-btn" onclick="pressDigit('1')">1</button>
+              <button class="num-btn" onclick="pressDigit('2')">2</button>
+              <button class="num-btn" onclick="pressDigit('3')">3</button>
+              <button class="num-btn" onclick="pressDigit('0')">0</button>
+              <button class="num-btn" onclick="pressDigit('.')">.</button>
+              <button class="num-btn" onclick="pressSign()">+/-</button>
+            </div>
+
+            <div class="knob-enter-col">
+              <div id="afgRotary" class="afg-rotary" title="Putar/Seret atau Scroll untuk ubah nilai digit"></div>
+              <div class="arrow-pair">
+                <button class="mini-pill" onclick="moveAfgCursor(-1)" title="Geser kursor kiri">◄</button>
+                <button class="mini-pill" onclick="moveAfgCursor(1)" title="Geser kursor kanan">►</button>
+              </div>
+              <button class="enter-btn" onclick="commitAfgBuffer()">Enter</button>
+              <div style="font-size:8px;font-weight:700;color:#475569;margin-top:2px;">High-Z/50Ω</div>
+              <button id="afgOutputBtn" class="output-btn active" onclick="toggleAfgOutput()">OUTPUT</button>
+            </div>
+          </div>
+
+          <div class="unit-row">
+            <button id="btnUnit1" class="unit-btn" onclick="applyAfgUnit(1)">Hz/Vpp</button>
+            <button id="btnUnit2" class="unit-btn" onclick="applyAfgUnit(2)">kHz/Vrms</button>
+            <button id="btnUnit3" class="unit-btn" onclick="applyAfgUnit(3)">MHz/dBm</button>
+            <button id="btnUnit4" class="unit-btn" onclick="applyAfgUnit(4)">%</button>
+            <button id="btnShift" class="unit-btn shift" onclick="toggleAfgShift()">Shift</button>
+          </div>
+        </div>
+
+        <!-- Right Output Jacks & Power -->
+        <div class="afg-right-col">
+          <div style="text-align:center;">
+            <div class="sec-title">OUTPUT</div>
+            <div class="bnc-label">SYNC</div>
+            <div class="bnc-jack" title="SYNC Output (TTL)"></div>
+          </div>
+
+          <div style="text-align:center;">
+            <div class="bnc-label">MAIN</div>
+            <div id="afgMainBnc" class="bnc-jack connected" onclick="quickConnectAfgToCh1()" title="Klik untuk hubungkan MAIN ke Probe CH1"></div>
+            <div class="bnc-label">50Ω</div>
+          </div>
+
+          <div style="text-align:center;">
+            <div class="sec-title" style="margin-bottom:3px;">POWER</div>
+            <button id="afgPowerBtn" class="power-push on" onclick="toggleAfgPower()"></button>
+            <div class="bnc-label">■ I  □ O</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ==================== GW INSTEK GOS-622G ==================== -->
+    <div class="scope-chassis">
+      <div class="scope-header">
+        <div class="scope-brand">
+          <div class="gw-logo">G<span>W</span>INSTEK</div>
+          <div class="scope-model">GOS-622G</div>
+        </div>
+        <div class="scope-spec">Oscilloscope 20MHz • 2 Channels</div>
+      </div>
+
+      <div class="scope-body">
+        <!-- CRT Column -->
+        <div class="crt-column">
+          <div class="crt-bezel">
+            <div class="crt-screen-wrap">
+              <canvas id="crtCanvas" width="500" height="400"></canvas>
+            </div>
+          </div>
+
+          <div class="crt-bottom-controls">
+            <div class="cal-terminal-box">
+              <div class="knob-label">CAL<br><span style="font-weight:600;">2Vp-p</span></div>
+              <div id="calTerminal" class="cal-hook" onclick="quickConnectCalToCh1()" title="Klik untuk tempelkan Probe CH1 ke CAL 2Vp-p (1kHz)"></div>
+            </div>
+
+            <div class="knob-wrap">
+              <div class="knob-label">INTEN</div>
+              <div class="knob small" data-knob="inten"><div class="knob-pointer"></div></div>
+            </div>
+
+            <div class="knob-wrap">
+              <div class="knob-label">FOCUS</div>
+              <div class="knob small" data-knob="focus"><div class="knob-pointer"></div></div>
+            </div>
+
+            <div class="knob-wrap">
+              <div class="knob-label">TRACE<br>ROTATION</div>
+              <div class="knob small" data-knob="traceRot"><div class="knob-pointer"></div></div>
+            </div>
+
+            <div class="knob-wrap">
+              <div class="knob-label">POWER</div>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <div id="scopePowerLed" class="led-dot green on"></div>
+                <button id="scopePowerBtn" class="push-btn pressed" onclick="toggleScopePower()">ON</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scope Right Control Panel -->
+        <div class="scope-controls-panel">
+          <div class="scope-sections-row">
+
+            <!-- CH1 VERTICAL -->
+            <div class="scope-group">
+              <div class="group-banner">VERTICAL CH1 (X)</div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 4px;">
+                <button id="btnChop" class="push-btn" onclick="toggleScopeBool('chop')">CHOP</button>
+                <div class="knob-wrap">
+                  <div class="knob-label">▲ POSITION ▼</div>
+                  <div class="knob" data-knob="ch1Pos"><div class="knob-pointer"></div></div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;">
+                  <div class="knob-label">MODE</div>
+                  <div class="slide-switch" id="modeSwitch">
+                    <div class="slide-opt active" onclick="setMode('CH1')">CH1</div>
+                    <div class="slide-opt" onclick="setMode('CH2')">CH2</div>
+                    <div class="slide-opt" onclick="setMode('DUAL')">DUAL</div>
+                    <div class="slide-opt" onclick="setMode('ADD')">ADD</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="knob-label">VOLTS/DIV</div>
+              <div class="dial-container" id="ch1VoltDial">
+                <div class="dial-knob" id="ch1VoltKnob"><div class="dial-knob-line"></div></div>
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 2px;">
+                <div style="display:flex;flex-direction:column;gap:3px;">
+                  <div class="slide-switch" style="flex-direction:row;">
+                    <div id="ch1CoupAC" class="slide-opt active" onclick="setCoupling('ch1','AC')">AC</div>
+                    <div id="ch1CoupDC" class="slide-opt" onclick="setCoupling('ch1','DC')">DC</div>
+                    <div id="ch1CoupGND" class="slide-opt" onclick="setCoupling('ch1','GND')">GND</div>
+                  </div>
+                </div>
+                <div class="knob-wrap">
+                  <div class="knob-label">VAR. <span id="ch1CalTag" class="micro-note" style="color:#16a34a;">CAL</span></div>
+                  <div class="knob small" data-knob="ch1Var"><div class="knob-pointer"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- CH2 VERTICAL -->
+            <div class="scope-group">
+              <div class="group-banner">VERTICAL CH2 (Y)</div>
+
+              <div style="display:flex;align-items:center;justify-content:space-around;width:100%;">
+                <div class="knob-wrap">
+                  <div class="knob-label">▲ POSITION ▼</div>
+                  <div class="knob" data-knob="ch2Pos"><div class="knob-pointer"></div></div>
+                </div>
+                <div class="knob-wrap">
+                  <div class="knob-label">CH2<br>INV</div>
+                  <button id="btnCh2Inv" class="push-btn" onclick="toggleScopeBool('ch2Inv')">INV</button>
+                </div>
+              </div>
+
+              <div class="knob-label">VOLTS/DIV</div>
+              <div class="dial-container" id="ch2VoltDial">
+                <div class="dial-knob" id="ch2VoltKnob"><div class="dial-knob-line"></div></div>
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 2px;">
+                <div class="slide-switch" style="flex-direction:row;">
+                  <div id="ch2CoupAC" class="slide-opt active" onclick="setCoupling('ch2','AC')">AC</div>
+                  <div id="ch2CoupDC" class="slide-opt" onclick="setCoupling('ch2','DC')">DC</div>
+                  <div id="ch2CoupGND" class="slide-opt" onclick="setCoupling('ch2','GND')">GND</div>
+                </div>
+                <div class="knob-wrap">
+                  <div class="knob-label">VAR. <span id="ch2CalTag" class="micro-note" style="color:#16a34a;">CAL</span></div>
+                  <div class="knob small" data-knob="ch2Var"><div class="knob-pointer"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- HORIZONTAL -->
+            <div class="scope-group">
+              <div class="group-banner">HORIZONTAL</div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+                <div class="knob-wrap">
+                  <div class="knob-label">X10<br>MAG</div>
+                  <button id="btnX10Mag" class="push-btn" onclick="toggleScopeBool('x10Mag')">x10</button>
+                </div>
+                <div class="knob-wrap">
+                  <div class="knob-label">◄ POS ►</div>
+                  <div class="knob small" data-knob="horizPos"><div class="knob-pointer"></div></div>
+                </div>
+                <div class="knob-wrap">
+                  <div class="knob-label">X-Y</div>
+                  <button id="btnXY" class="push-btn" onclick="toggleScopeBool('xyMode')">X-Y</button>
+                </div>
+              </div>
+
+              <div class="knob-label">TIME/DIV</div>
+              <div class="dial-container time-dial" id="timeDial">
+                <div class="dial-knob" id="timeKnob"><div class="dial-knob-line"></div></div>
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+                <div style="display:flex;flex-direction:column;align-items:center;">
+                  <div class="knob-label">SWP.<br>UNCAL</div>
+                  <div id="swpUncalLed" class="led-dot red"></div>
+                </div>
+                <div class="knob-wrap">
+                  <div class="knob-label">SWP. VAR.</div>
+                  <div class="knob small" data-knob="swpVar"><div class="knob-pointer"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TRIGGER -->
+            <div class="scope-group">
+              <div class="group-banner">TRIGGER</div>
+
+              <div style="display:flex;justify-content:space-around;width:100%;">
+                <div class="knob-wrap">
+                  <div class="knob-label">HOLDOFF</div>
+                  <div class="knob small" data-knob="holdoff"><div class="knob-pointer"></div></div>
+                </div>
+                <div class="knob-wrap">
+                  <div class="knob-label">LEVEL</div>
+                  <div class="knob small" data-knob="trigLevel"><div class="knob-pointer"></div></div>
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:2px;">
+                <button id="btnTrigMode" class="push-btn" onclick="toggleTrigMode()">AUTO</button>
+                <div id="trigLockLed" class="led-dot green on" title="Trigger Locked"></div>
+                <button id="btnTrigSlope" class="push-btn" onclick="toggleTrigSlope()">SLOPE: +</button>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;margin-top:4px;">
+                <div class="knob-wrap">
+                  <div class="knob-label">COUPLING</div>
+                  <div class="slide-switch" id="trigCoupSwitch">
+                    <div class="slide-opt active" onclick="setTrigCoupling('AC')">AC</div>
+                    <div class="slide-opt" onclick="setTrigCoupling('HF')">HF REJ</div>
+                    <div class="slide-opt" onclick="setTrigCoupling('TV')">TV</div>
+                    <div class="slide-opt" onclick="setTrigCoupling('DC')">DC</div>
+                  </div>
+                </div>
+                <div class="knob-wrap">
+                  <div class="knob-label">SOURCE</div>
+                  <div class="slide-switch" id="trigSrcSwitch">
+                    <div class="slide-opt active" onclick="setTrigSource('CH1')">CH1</div>
+                    <div class="slide-opt" onclick="setTrigSource('CH2')">CH2</div>
+                    <div class="slide-opt" onclick="setTrigSource('LINE')">LINE</div>
+                    <div class="slide-opt" onclick="setTrigSource('EXT')">EXT</div>
+                  </div>
+                </div>
+              </div>
+
+              <button id="btnTrigAlt" class="push-btn" style="width:100%;margin-top:2px;" onclick="toggleScopeBool('trigAlt')">TRIG. ALT</button>
+            </div>
+          </div>
+
+          <!-- Scope Bottom BNC Inputs -->
+          <div class="scope-bnc-footer">
+            <div class="bnc-group">
+              <div style="font-size:10px;font-weight:800;">CH1 <span class="blue-tag" style="padding:1px 3px;border-radius:2px;font-size:8px;">X</span></div>
+              <div id="scopeCh1Bnc" class="bnc-jack connected"></div>
+              <div style="font-size:8px;color:#475569;line-height:1.1;">1MΩ // 25pF<br>MAX 400Vpk</div>
+            </div>
+
+            <div class="bnc-group">
+              <div style="font-size:10px;font-weight:800;">CH2 <span class="blue-tag" style="padding:1px 3px;border-radius:2px;font-size:8px;">Y</span></div>
+              <div id="scopeCh2Bnc" class="bnc-jack"></div>
+              <div style="font-size:8px;color:#475569;line-height:1.1;">1MΩ // 25pF<br>MAX 400Vpk</div>
+            </div>
+
+            <div class="bnc-group">
+              <div style="font-size:10px;font-weight:800;">EXT</div>
+              <div class="bnc-jack"></div>
+              <div style="font-size:8px;color:#475569;line-height:1.1;">1MΩ // 35pF<br>MAX 100Vpk</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== MODUL PRAKTIKUM BAB 8 PANEL ==================== -->
+  <div class="lab-panel">
+    <div class="tabs-bar">
+      <button class="tab-btn active" onclick="switchTab('tabCal', this)">1. Panduan Kalibrasi (CAL 2Vp-p • Hal. 45)</button>
+      <button class="tab-btn" onclick="switchTab('tabExp', this)">2. Percobaan &amp; Tabel Hasil 8.4 (Hal. 47–48)</button>
+      <button class="tab-btn" onclick="switchTab('tabCalc', this)">3. Pembacaan Skala &amp; Rumus Real-Time (Hal. 44)</button>
+    </div>
+
+    <!-- TAB 1: KALIBRASI -->
+    <div id="tabCal" class="tab-content active">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <div>
+          <strong style="color:#38bdf8;font-size:14px;">Prosedur Mempersiapkan &amp; Kalibrasi Osiloskop (Hal. 45)</strong>
+          <div style="font-size:12px;color:#94a3b8;">Sinyal terminal CAL = Kotak <strong>2 Vp-p</strong>, <strong>1 kHz</strong> (Periode 1 ms). Target kalibrasi: Tinggi = <strong>2 div</strong>, Lebar 1 periode = <strong>1 div</strong>.</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="helper-btn" onclick="startCalibrationDrill()" style="background:#b45309;border-color:#f59e0b;">Acak Kalibrasi (Latihan Mandiri)</button>
+          <button class="helper-btn" onclick="autoCalibrateScope()" style="background:#0284c7;border-color:#38bdf8;">Auto-Set Kalibrasi (CAL 2Vp-p)</button>
+        </div>
+      </div>
+
+      <div class="checklist-grid" id="calChecklist"></div>
+    </div>
+
+    <!-- TAB 2: PERCOBAAN & TABEL 8.4 -->
+    <div id="tabExp" class="tab-content">
+      <div class="exp-cards">
+        <div class="exp-card">
+          <h4>1. Sinus 150 Hz, 5 Vpp (Foto Praktikum)</h4>
+          <p>Saran Osiloskop: Volt/Div = 1 V, Time/Div = 1 ms (atau 2 ms)</p>
+          <div class="exp-actions">
+            <button class="btn-set" onclick="loadExperiment(1)">Set Alat</button>
+            <button class="btn-save" onclick="saveToTable(1)">Catat ke Tabel</button>
+          </div>
+        </div>
+        <div class="exp-card">
+          <h4>2. Sinus 2 kHz, 5 mVpp</h4>
+          <p>Saran Osiloskop: Volt/Div = 5 mV (atau 2 mV*), Time/Div = 0.2 ms</p>
+          <div class="exp-actions">
+            <button class="btn-set" onclick="loadExperiment(2)">Set Alat</button>
+            <button class="btn-save" onclick="saveToTable(2)">Catat ke Tabel</button>
+          </div>
+        </div>
+        <div class="exp-card">
+          <h4>3. Kotak 100 kHz, 5 Vpp</h4>
+          <p>Saran Osiloskop: Volt/Div = 1 V, Time/Div = 5 µs (atau 2 µs)</p>
+          <div class="exp-actions">
+            <button class="btn-set" onclick="loadExperiment(3)">Set Alat</button>
+            <button class="btn-save" onclick="saveToTable(3)">Catat ke Tabel</button>
+          </div>
+        </div>
+        <div class="exp-card">
+          <h4>4. Segitiga 650 Hz, 25 mVpp</h4>
+          <p>Saran Osiloskop: Volt/Div = 5 mV (atau 10 mV), Time/Div = 0.5 ms</p>
+          <div class="exp-actions">
+            <button class="btn-set" onclick="loadExperiment(4)">Set Alat</button>
+            <button class="btn-save" onclick="saveToTable(4)">Catat ke Tabel</button>
+          </div>
+        </div>
+      </div>
+
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th style="width:40px;">No</th>
+            <th>Sinyal dari Function Generator</th>
+            <th>Pengaturan Osiloskop (CH1)</th>
+            <th>Hasil Pembacaan Skala &amp; Perhitungan</th>
+            <th style="width:155px;">Gambar Kurva CRT</th>
+          </tr>
+        </thead>
+        <tbody id="reportTableBody">
+          <tr>
+            <td>1</td>
+            <td>Sinus 150 Hz, 5 Vpp</td>
+            <td id="row1Settings"><em>Belum dicatat — klik "Catat ke Tabel"</em></td>
+            <td id="row1Calc">-</td>
+            <td><canvas id="thumb1" class="mini-crt-thumb" width="140" height="100"></canvas></td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>Sinus 2 kHz, 5 mVpp</td>
+            <td id="row2Settings"><em>Belum dicatat</em></td>
+            <td id="row2Calc">-</td>
+            <td><canvas id="thumb2" class="mini-crt-thumb" width="140" height="100"></canvas></td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>Kotak 100 kHz, 5 Vpp</td>
+            <td id="row3Settings"><em>Belum dicatat</em></td>
+            <td id="row3Calc">-</td>
+            <td><canvas id="thumb3" class="mini-crt-thumb" width="140" height="100"></canvas></td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>Segitiga 650 Hz, 25 mVpp</td>
+            <td id="row4Settings"><em>Belum dicatat</em></td>
+            <td id="row4Calc">-</td>
+            <td><canvas id="thumb4" class="mini-crt-thumb" width="140" height="100"></canvas></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TAB 3: PEMBACAAN REALTIME -->
+    <div id="tabCalc" class="tab-content">
+      <div class="readout-grid" id="liveReadouts"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===================== DATA & CONSTANTS =====================
+const VOLT_STEPS = [
+  { val: 5, label: '5', unit: 'V' },
+  { val: 2, label: '2', unit: 'V' },
+  { val: 1, label: '1', unit: 'V' },
+  { val: 0.5, label: '.5', unit: 'V' },
+  { val: 0.2, label: '.2', unit: 'V' },
+  { val: 0.1, label: '.1', unit: 'V' },
+  { val: 0.05, label: '50', unit: 'mV' },
+  { val: 0.02, label: '20', unit: 'mV' },
+  { val: 0.01, label: '10', unit: 'mV' },
+  { val: 0.005, label: '5', unit: 'mV' }
+];
+
+const TIME_STEPS = [
+  { val: 0.5, label: '.5', unit: 'S' },
+  { val: 0.2, label: '.2', unit: 'S' },
+  { val: 0.1, label: '.1', unit: 'S' },
+  { val: 0.05, label: '50', unit: 'mS' },
+  { val: 0.02, label: '20', unit: 'mS' },
+  { val: 0.01, label: '10', unit: 'mS' },
+  { val: 0.005, label: '5', unit: 'mS' },
+  { val: 0.002, label: '2', unit: 'mS' },
+  { val: 0.001, label: '1', unit: 'mS' },
+  { val: 0.0005, label: '.5', unit: 'mS' },
+  { val: 0.0002, label: '.2', unit: 'mS' },
+  { val: 0.0001, label: '.1', unit: 'mS' },
+  { val: 0.00005, label: '50', unit: 'µS' },
+  { val: 0.00002, label: '20', unit: 'µS' },
+  { val: 0.00001, label: '10', unit: 'µS' },
+  { val: 0.000005, label: '5', unit: 'µS' },
+  { val: 0.000002, label: '2', unit: 'µS' },
+  { val: 0.000001, label: '1', unit: 'µS' },
+  { val: 0.0000005, label: '.5', unit: 'µS' },
+  { val: 0.0000002, label: '.2', unit: 'µS' }
+];
+
+// ===================== INSTRUMENT STATE =====================
+const afg = {
+  power: true,
+  output: true,
+  wave: 'SINE', // SINE, SQUARE, TRIANGLE
+  freq: 150.0,  // Hz
+  amplVpp: 5.0, // Vpp
+  amplUnit: 'Vpp', // Vpp or Vrms
+  offset: 0.0,  // V
+  duty: 50.0,   // %
+  load: 'High-Z', // High-Z or 50Ω
+  activeParam: 'FREQ', // FREQ, AMPL, OFST, DUTY
+  shift: false,
+  buffer: '',
+  cursorPos: 1, // digit power index when turning rotary knob
+  knobAngle: 0
+};
+
+const scope = {
+  power: true,
+  inten: 0.8,      // 0.1 to 1.0
+  focus: 0.9,      // 0.2 to 1.0 (1.0 = sharpest)
+  traceRot: 0.0,   // degrees -4 to +4
+  mode: 'CH1',     // CH1, CH2, DUAL, ADD
+  chop: false,
+  xyMode: false,
+  x10Mag: false,
+
+  ch1: {
+    source: 'AFG', // AFG, CAL, OPEN
+    probe: 1,      // 1 or 10
+    pos: 0.0,      // div (-4 to +4)
+    voltIdx: 2,    // 1 V/div (matches photo!)
+    varGain: 1.0,  // 0.4 to 1.6 (1.0 = CAL)
+    coupling: 'AC' // AC, DC, GND
+  },
+  ch2: {
+    source: 'OPEN',
+    probe: 1,
+    pos: 0.0,
+    voltIdx: 2,
+    varGain: 1.0,
+    coupling: 'AC',
+    inv: false
+  },
+
+  horizPos: 0.0,   // div (-5 to +5)
+  timeIdx: 8,      // 1 mS/div (matches photo!)
+  swpVarGain: 1.0, // 0.4 to 1.6 (1.0 = CAL)
+
+  trig: {
+    level: 0.0,    // div (-4 to +4)
+    holdoff: 0.0,
+    mode: 'AUTO',  // AUTO, NORM
+    slope: '+',    // +, -
+    coupling: 'AC',// AC, HF, TV, DC
+    source: 'CH1', // CH1, CH2, LINE, EXT
+    alt: false,
+    locked: true
+  },
+
+  showOverlay: true
+};
+
+// ===================== AFG LOGIC =====================
+function selectAfgParam(param) {
+  if (!afg.power) return;
+  afg.buffer = '';
+  afg.activeParam = param;
+  updateAfgUI();
+}
+
+function cycleAfgWave() {
+  if (!afg.power) return;
+  const order = ['SINE', 'SQUARE', 'TRIANGLE'];
+  afg.wave = order[(order.indexOf(afg.wave) + 1) % order.length];
+  updateAfgUI();
+}
+
+function toggleAfgPower() {
+  afg.power = !afg.power;
+  updateAfgUI();
+}
+
+function toggleAfgOutput() {
+  if (!afg.power) return;
+  if (afg.shift) {
+    afg.load = afg.load === 'High-Z' ? '50Ω' : 'High-Z';
+    afg.shift = false;
+  } else {
+    afg.output = !afg.output;
+  }
+  updateAfgUI();
+}
+
+function toggleAfgShift() {
+  if (!afg.power) return;
+  afg.shift = !afg.shift;
+  updateAfgUI();
+}
+
+function pressDigit(d) {
+  if (!afg.power) return;
+  if (d === '.' && afg.buffer.includes('.')) return;
+  if (afg.buffer.length >= 9) return;
+  if (afg.buffer === '0' && d !== '.') afg.buffer = d;
+  else afg.buffer += d;
+  updateAfgUI();
+}
+
+function pressSign() {
+  if (!afg.power) return;
+  if (afg.buffer) {
+    afg.buffer = afg.buffer.startsWith('-') ? afg.buffer.slice(1) : '-' + afg.buffer;
+  } else if (afg.activeParam === 'OFST') {
+    afg.offset = -afg.offset;
+  }
+  updateAfgUI();
+}
+
+function moveAfgCursor(dir) {
+  if (!afg.power) return;
+  afg.cursorPos = Math.max(-3, Math.min(5, afg.cursorPos - dir));
+  updateAfgUI();
+}
+
+function getAmplInSelectedUnit() {
+  if (afg.amplUnit === 'Vpp') return afg.amplVpp;
+  if (afg.wave === 'SINE') return afg.amplVpp / (2 * Math.SQRT2);
+  if (afg.wave === 'SQUARE') return afg.amplVpp / 2;
+  return afg.amplVpp / (2 * Math.sqrt(3));
+}
+
+function setAmplFromUnit(val, unit) {
+  let vpp = val;
+  if (unit === 'Vrms') {
+    if (afg.wave === 'SINE') vpp = val * 2 * Math.SQRT2;
+    else if (afg.wave === 'SQUARE') vpp = val * 2;
+    else vpp = val * 2 * Math.sqrt(3);
+  }
+  afg.amplVpp = Math.max(0.001, Math.min(20.0, vpp));
+}
+
+function applyAfgUnit(idx) {
+  if (!afg.power) return;
+  const val = afg.buffer ? parseFloat(afg.buffer) : null;
+
+  if (afg.activeParam === 'FREQ') {
+    if (val !== null && !isNaN(val)) {
+      let mult = 1;
+      if (idx === 1) mult = afg.shift ? 0.001 : 1; // Hz or mHz
+      else if (idx === 2) mult = 1000; // kHz
+      else if (idx === 3) mult = 1000000; // MHz
+      afg.freq = Math.max(0.1, Math.min(5000000, Math.abs(val) * mult));
+      afg.buffer = '';
+    }
+  } else if (afg.activeParam === 'AMPL') {
+    if (idx === 1) {
+      afg.amplUnit = 'Vpp';
+      if (val !== null && !isNaN(val)) {
+        const factor = afg.shift ? 0.001 : 1; // Shift+Hz/Vpp = mVpp!
+        setAmplFromUnit(Math.abs(val) * factor, 'Vpp');
+        afg.buffer = '';
+      }
+    } else if (idx === 2) {
+      afg.amplUnit = 'Vrms';
+      if (val !== null && !isNaN(val)) {
+        setAmplFromUnit(Math.abs(val), 'Vrms');
+        afg.buffer = '';
+      }
+    }
+  } else if (afg.activeParam === 'OFST') {
+    if (val !== null && !isNaN(val)) {
+      const factor = afg.shift ? 0.001 : 1;
+      afg.offset = Math.max(-10, Math.min(10, val * factor));
+      afg.buffer = '';
+    }
+  } else if (afg.activeParam === 'DUTY') {
+    if (val !== null && !isNaN(val)) {
+      afg.duty = Math.max(20, Math.min(80, Math.abs(val)));
+      afg.buffer = '';
+    }
+  }
+  afg.shift = false;
+  updateAfgUI();
+}
+
+function commitAfgBuffer() {
+  if (!afg.power) return;
+  if (!afg.buffer) return;
+  applyAfgUnit(1);
+}
+
+function stepAfgRotary(delta) {
+  if (!afg.power) return;
+  afg.knobAngle = (afg.knobAngle + delta * 18) % 360;
+  document.getElementById('afgRotary').style.transform = `rotate(${afg.knobAngle}deg)`;
+
+  if (afg.activeParam === 'FREQ') {
+    const step = Math.pow(10, Math.max(-1, afg.cursorPos));
+    afg.freq = Math.max(0.1, Math.min(5000000, afg.freq + delta * step));
+  } else if (afg.activeParam === 'AMPL') {
+    const step = Math.pow(10, Math.min(0, Math.max(-3, afg.cursorPos)));
+    afg.amplVpp = Math.max(0.001, Math.min(20.0, afg.amplVpp + delta * step));
+  } else if (afg.activeParam === 'OFST') {
+    afg.offset = Math.max(-10, Math.min(10, +(afg.offset + delta * 0.1).toFixed(2)));
+  } else if (afg.activeParam === 'DUTY') {
+    afg.duty = Math.max(20, Math.min(80, +(afg.duty + delta * 1).toFixed(1)));
+  }
+  updateAfgUI();
+}
+
+function formatFreq(hz) {
+  if (hz >= 1000000) return { num: (hz / 1000000).toFixed(3), unit: 'MHz' };
+  if (hz >= 1000) return { num: (hz / 1000).toFixed(3), unit: 'kHz' };
+  return { num: hz.toFixed(1), unit: 'Hz' };
+}
+
+function formatAmpl(vpp) {
+  const disp = getAmplInSelectedUnit();
+  if (disp < 0.1) return { num: (disp * 1000).toFixed(2), unit: 'm' + afg.amplUnit };
+  return { num: disp.toFixed(3), unit: afg.amplUnit };
+}
+
+function afgToast(msg) {
+  const badge = document.getElementById('lcdWaveBadge');
+  const prev = badge.textContent;
+  badge.textContent = msg.slice(0, 18);
+  setTimeout(() => updateAfgUI(), 1200);
+}
+
+function updateAfgUI() {
+  const lcd = document.getElementById('afgLcd');
+  const pwrBtn = document.getElementById('afgPowerBtn');
+  lcd.classList.toggle('off', !afg.power);
+  pwrBtn.classList.toggle('on', afg.power);
+
+  const waveIcons = { SINE: '∿ SINE', SQUARE: '⊓⊔ SQUARE', TRIANGLE: '∧ TRI' };
+  document.getElementById('lcdWaveBadge').textContent = waveIcons[afg.wave];
+
+  const outBtn = document.getElementById('afgOutputBtn');
+  const outBadge = document.getElementById('lcdOutBadge');
+  outBtn.classList.toggle('active', afg.power && afg.output);
+  outBadge.classList.toggle('on', afg.output);
+  outBadge.textContent = afg.output ? 'OUT ON' : 'OUT OFF';
+
+  document.getElementById('lcdLoadBadge').textContent = afg.load;
+  const shiftBadge = document.getElementById('lcdShiftBadge');
+  shiftBadge.style.display = afg.shift ? 'inline-block' : 'none';
+  shiftBadge.classList.toggle('shift-on', afg.shift);
+  document.getElementById('btnShift').classList.toggle('active', afg.shift);
+  document.getElementById('btnUnit1').textContent = afg.shift ? 'mHz/mVpp' : 'Hz/Vpp';
+
+  // Highlight active boxes & buttons
+  ['FREQ','AMPL','OFST','DUTY'].forEach(p => {
+    const b = document.getElementById('btn' + p.charAt(0) + p.slice(1).toLowerCase());
+    if (b) b.classList.toggle('active', afg.activeParam === p);
+  });
+
+  document.getElementById('boxFreq').classList.toggle('active', afg.activeParam === 'FREQ');
+  document.getElementById('boxAmpl').classList.toggle('active', afg.activeParam === 'AMPL');
+  document.getElementById('boxOfst').classList.toggle('active', afg.activeParam === 'OFST' || afg.activeParam === 'DUTY');
+
+  // Values
+  const f = formatFreq(afg.freq);
+  const a = formatAmpl(afg.amplVpp);
+
+  document.getElementById('lcdFreqVal').innerHTML =
+    (afg.activeParam === 'FREQ' && afg.buffer)
+      ? `<span class="lcd-cursor">${afg.buffer}_</span> <span class="lcd-unit">Hz/kHz?</span>`
+      : `${f.num} <span class="lcd-unit">${f.unit}</span>`;
+
+  document.getElementById('lcdAmplVal').innerHTML =
+    (afg.activeParam === 'AMPL' && afg.buffer)
+      ? `<span class="lcd-cursor">${afg.buffer}_</span> <span class="lcd-unit">${afg.shift ? 'mVpp' : 'Vpp'}?</span>`
+      : `${a.num} <span class="lcd-unit">${a.unit}</span>`;
+
+  if (afg.activeParam === 'DUTY') {
+    document.getElementById('lcdOfstLabel').textContent = 'DUTY';
+    document.getElementById('lcdOfstVal').innerHTML =
+      afg.buffer
+        ? `<span class="lcd-cursor">${afg.buffer}_</span> <span class="lcd-unit">%</span>`
+        : `${afg.duty.toFixed(1)} <span class="lcd-unit">%</span>`;
+  } else {
+    document.getElementById('lcdOfstLabel').textContent = 'OFST';
+    document.getElementById('lcdOfstVal').innerHTML =
+      (afg.activeParam === 'OFST' && afg.buffer)
+        ? `<span class="lcd-cursor">${afg.buffer}_</span> <span class="lcd-unit">V</span>`
+        : `${afg.offset.toFixed(2)} <span class="lcd-unit">V</span>`;
+  }
+}
+
+// ===================== OSCILLOSCOPE DIALS & CONTROLS =====================
+function buildVoltDial(containerId, knobId, chKey) {
+  const container = document.getElementById(containerId);
+  const startDeg = -135;
+  const stepDeg = 30;
+  VOLT_STEPS.forEach((s, idx) => {
+    const angleDeg = startDeg + idx * stepDeg;
+    const rad = (angleDeg - 90) * Math.PI / 180;
+    const r = 43;
+    const x = 54 + r * Math.cos(rad);
+    const y = 54 + r * Math.sin(rad);
+    const lbl = document.createElement('div');
+    lbl.className = 'dial-tick-label';
+    lbl.style.left = x + 'px';
+    lbl.style.top = y + 'px';
+    lbl.textContent = s.label + (s.unit === 'mV' && idx === 6 ? 'm' : '');
+    lbl.title = `${s.label} ${s.unit}/div`;
+    lbl.dataset.idx = idx;
+    lbl.onclick = (e) => { e.stopPropagation(); setVoltIdx(chKey, idx); };
+    container.appendChild(lbl);
+  });
+
+  const knob = document.getElementById(knobId);
+  knob.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    setVoltIdx(chKey, scope[chKey].voltIdx + (e.deltaY > 0 ? -1 : 1));
+  });
+  knob.addEventListener('click', (e) => {
+    setVoltIdx(chKey, (scope[chKey].voltIdx + 1) % VOLT_STEPS.length);
+  });
+}
+
+function buildTimeDial() {
+  const container = document.getElementById('timeDial');
+  const startDeg = -155;
+  const stepDeg = 16.3;
+  TIME_STEPS.forEach((s, idx) => {
+    const angleDeg = startDeg + idx * stepDeg;
+    const rad = (angleDeg - 90) * Math.PI / 180;
+    const r = 49;
+    const x = 58 + r * Math.cos(rad);
+    const y = 58 + r * Math.sin(rad);
+    const lbl = document.createElement('div');
+    lbl.className = 'dial-tick-label';
+    lbl.style.left = x + 'px';
+    lbl.style.top = y + 'px';
+    lbl.style.fontSize = '7px';
+    let suffix = '';
+    if (idx === 0) suffix = 'S';
+    if (idx === 3) suffix = 'm';
+    if (idx === 12) suffix = 'µ';
+    lbl.textContent = s.label + suffix;
+    lbl.title = `${s.label} ${s.unit}/div`;
+    lbl.dataset.idx = idx;
+    lbl.onclick = (e) => { e.stopPropagation(); setTimeIdx(idx); };
+    container.appendChild(lbl);
+  });
+
+  const knob = document.getElementById('timeKnob');
+  knob.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    setTimeIdx(scope.timeIdx + (e.deltaY > 0 ? -1 : 1));
+  });
+  knob.addEventListener('click', () => {
+    setTimeIdx((scope.timeIdx + 1) % TIME_STEPS.length);
+  });
+}
+
+function setVoltIdx(chKey, idx) {
+  scope[chKey].voltIdx = Math.max(0, Math.min(VOLT_STEPS.length - 1, idx));
+  updateScopeUI();
+}
+
+function setTimeIdx(idx) {
+  scope.timeIdx = Math.max(0, Math.min(TIME_STEPS.length - 1, idx));
+  updateScopeUI();
+}
+
+function setMode(m) {
+  scope.mode = m;
+  updateScopeUI();
+}
+
+function setCoupling(chKey, c) {
+  scope[chKey].coupling = c;
+  updateScopeUI();
+}
+
+function toggleScopePower() {
+  scope.power = !scope.power;
+  updateScopeUI();
+}
+
+function toggleScopeBool(prop) {
+  scope[prop] = !scope[prop];
+  updateScopeUI();
+}
+
+function toggleTrigMode() {
+  scope.trig.mode = scope.trig.mode === 'AUTO' ? 'NORM' : 'AUTO';
+  updateScopeUI();
+}
+
+function toggleTrigSlope() {
+  scope.trig.slope = scope.trig.slope === '+' ? '-' : '+';
+  updateScopeUI();
+}
+
+function setTrigCoupling(c) {
+  scope.trig.coupling = c;
+  updateScopeUI();
+}
+
+function setTrigSource(s) {
+  scope.trig.source = s;
+  updateScopeUI();
+}
+
+function setProbe(chKey, mult) {
+  scope[chKey].probe = mult;
+  document.getElementById(`${chKey}ProbeX1`).classList.toggle('active', mult === 1);
+  document.getElementById(`${chKey}ProbeX10`).classList.toggle('active', mult === 10);
+  updateScopeUI();
+}
+
+function quickConnectCalToCh1() {
+  document.getElementById('ch1SourceSelect').value = 'CAL';
+  scope.ch1.source = 'CAL';
+  updateScopeUI();
+}
+
+function quickConnectAfgToCh1() {
+  document.getElementById('ch1SourceSelect').value = 'AFG';
+  scope.ch1.source = 'AFG';
+  updateScopeUI();
+}
+
+function toggleOverlay() {
+  scope.showOverlay = !scope.showOverlay;
+  const btn = document.getElementById('toggleOverlayBtn');
+  btn.textContent = `Bantu Ukur Div: ${scope.showOverlay ? 'ON' : 'OFF'}`;
+  btn.classList.toggle('active', scope.showOverlay);
+}
+
+// Continuous Knob Drag & Wheel Binding
+const knobConfigs = {
+  inten:     { get: () => scope.inten, set: v => scope.inten = clamp(v, 0.15, 1.0), def: 0.8, min: 0.15, max: 1.0 },
+  focus:     { get: () => scope.focus, set: v => scope.focus = clamp(v, 0.2, 1.0), def: 0.9, min: 0.2, max: 1.0 },
+  traceRot:  { get: () => scope.traceRot, set: v => scope.traceRot = clamp(v, -5, 5), def: 0.0, min: -5, max: 5 },
+  ch1Pos:    { get: () => scope.ch1.pos, set: v => scope.ch1.pos = clamp(v, -4, 4), def: 0.0, min: -4, max: 4 },
+  ch2Pos:    { get: () => scope.ch2.pos, set: v => scope.ch2.pos = clamp(v, -4, 4), def: 0.0, min: -4, max: 4 },
+  ch1Var:    { get: () => scope.ch1.varGain, set: v => scope.ch1.varGain = snapCal(clamp(v, 0.4, 1.6)), def: 1.0, min: 0.4, max: 1.6 },
+  ch2Var:    { get: () => scope.ch2.varGain, set: v => scope.ch2.varGain = snapCal(clamp(v, 0.4, 1.6)), def: 1.0, min: 0.4, max: 1.6 },
+  horizPos:  { get: () => scope.horizPos, set: v => scope.horizPos = clamp(v, -5, 5), def: 0.0, min: -5, max: 5 },
+  swpVar:    { get: () => scope.swpVarGain, set: v => scope.swpVarGain = snapCal(clamp(v, 0.4, 1.6)), def: 1.0, min: 0.4, max: 1.6 },
+  holdoff:   { get: () => scope.trig.holdoff, set: v => scope.trig.holdoff = clamp(v, 0, 1), def: 0.0, min: 0, max: 1 },
+  trigLevel: { get: () => scope.trig.level, set: v => scope.trig.level = clamp(v, -4, 4), def: 0.0, min: -4, max: 4 }
+};
+
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+function snapCal(v) { return Math.abs(v - 1.0) < 0.03 ? 1.0 : +v.toFixed(2); }
+
+function bindContinuousKnobs() {
+  document.querySelectorAll('.knob[data-knob]').forEach(el => {
+    const key = el.dataset.knob;
+    const cfg = knobConfigs[key];
+    let dragging = false, startY = 0, startVal = 0;
+
+    el.addEventListener('mousedown', (e) => {
+      dragging = true;
+      startY = e.clientY;
+      startVal = cfg.get();
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      const dy = startY - e.clientY;
+      const span = cfg.max - cfg.min;
+      cfg.set(startVal + (dy / 120) * span);
+      updateScopeUI();
+    });
+    window.addEventListener('mouseup', () => { dragging = false; });
+
+    el.addEventListener('touchstart', (e) => {
+      dragging = true;
+      startY = e.touches[0].clientY;
+      startVal = cfg.get();
+    }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (!dragging) return;
+      const dy = startY - e.touches[0].clientY;
+      const span = cfg.max - cfg.min;
+      cfg.set(startVal + (dy / 120) * span);
+      updateScopeUI();
+    }, { passive: true });
+    window.addEventListener('touchend', () => { dragging = false; });
+
+    el.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const step = (cfg.max - cfg.min) * 0.04;
+      cfg.set(cfg.get() + (e.deltaY < 0 ? step : -step));
+      updateScopeUI();
+    });
+
+    el.addEventListener('dblclick', () => {
+      cfg.set(cfg.def);
+      updateScopeUI();
+    });
+  });
+
+  // AFG Rotary knob drag & wheel
+  const afgKnob = document.getElementById('afgRotary');
+  let afgDrag = false, afgLastY = 0;
+  afgKnob.addEventListener('mousedown', (e) => { afgDrag = true; afgLastY = e.clientY; e.preventDefault(); });
+  window.addEventListener('mousemove', (e) => {
+    if (!afgDrag) return;
+    const dy = afgLastY - e.clientY;
+    if (Math.abs(dy) >= 10) {
+      stepAfgRotary(dy > 0 ? 1 : -1);
+      afgLastY = e.clientY;
+    }
+  });
+  window.addEventListener('mouseup', () => { afgDrag = false; });
+  afgKnob.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    stepAfgRotary(e.deltaY < 0 ? 1 : -1);
+  });
+}
+
+function updateScopeUI() {
+  // Power
+  document.getElementById('scopePowerLed').classList.toggle('on', scope.power);
+  const pBtn = document.getElementById('scopePowerBtn');
+  pBtn.classList.toggle('pressed', scope.power);
+  pBtn.textContent = scope.power ? 'ON' : 'OFF';
+
+  // Continuous knob angles (-135 to +135)
+  document.querySelectorAll('.knob[data-knob]').forEach(el => {
+    const cfg = knobConfigs[el.dataset.knob];
+    const ratio = (cfg.get() - cfg.min) / (cfg.max - cfg.min);
+    const deg = -135 + ratio * 270;
+    el.querySelector('.knob-pointer').style.transform = `translateX(-50%) rotate(${deg}deg)`;
+  });
+
+  // Volt dials
+  const ch1Deg = -135 + scope.ch1.voltIdx * 30;
+  document.getElementById('ch1VoltKnob').querySelector('.dial-knob-line').style.transform = `translateX(-50%) rotate(${ch1Deg}deg)`;
+  document.querySelectorAll('#ch1VoltDial .dial-tick-label').forEach(l => l.classList.toggle('active', +l.dataset.idx === scope.ch1.voltIdx));
+
+  const ch2Deg = -135 + scope.ch2.voltIdx * 30;
+  document.getElementById('ch2VoltKnob').querySelector('.dial-knob-line').style.transform = `translateX(-50%) rotate(${ch2Deg}deg)`;
+  document.querySelectorAll('#ch2VoltDial .dial-tick-label').forEach(l => l.classList.toggle('active', +l.dataset.idx === scope.ch2.voltIdx));
+
+  // Time dial
+  const timeDeg = -155 + scope.timeIdx * 16.3;
+  document.getElementById('timeKnob').querySelector('.dial-knob-line').style.transform = `translateX(-50%) rotate(${timeDeg}deg)`;
+  document.querySelectorAll('#timeDial .dial-tick-label').forEach(l => l.classList.toggle('active', +l.dataset.idx === scope.timeIdx));
+
+  // Mode switch
+  document.querySelectorAll('#modeSwitch .slide-opt').forEach(el => {
+    el.classList.toggle('active', el.textContent === scope.mode);
+  });
+
+  // Couplings
+  ['ch1', 'ch2'].forEach(ch => {
+    ['AC', 'DC', 'GND'].forEach(c => {
+      document.getElementById(`${ch}Coup${c}`).classList.toggle('active', scope[ch].coupling === c);
+    });
+  });
+
+  // CAL / UNCAL indicators
+  const ch1Cal = Math.abs(scope.ch1.varGain - 1.0) < 0.01;
+  document.getElementById('ch1CalTag').textContent = ch1Cal ? 'CAL' : `x${scope.ch1.varGain.toFixed(2)}`;
+  document.getElementById('ch1CalTag').style.color = ch1Cal ? '#16a34a' : '#dc2626';
+
+  const ch2Cal = Math.abs(scope.ch2.varGain - 1.0) < 0.01;
+  document.getElementById('ch2CalTag').textContent = ch2Cal ? 'CAL' : `x${scope.ch2.varGain.toFixed(2)}`;
+  document.getElementById('ch2CalTag').style.color = ch2Cal ? '#16a34a' : '#dc2626';
+
+  const swpUncal = Math.abs(scope.swpVarGain - 1.0) >= 0.01;
+  document.getElementById('swpUncalLed').classList.toggle('on', swpUncal);
+
+  // Pushbuttons
+  document.getElementById('btnChop').classList.toggle('pressed', scope.chop);
+  document.getElementById('btnCh2Inv').classList.toggle('pressed', scope.ch2.inv);
+  document.getElementById('btnX10Mag').classList.toggle('pressed', scope.x10Mag);
+  document.getElementById('btnXY').classList.toggle('pressed', scope.xyMode);
+  document.getElementById('btnTrigAlt').classList.toggle('pressed', scope.trig.alt);
+
+  const tmBtn = document.getElementById('btnTrigMode');
+  tmBtn.textContent = scope.trig.mode;
+  tmBtn.classList.toggle('pressed', scope.trig.mode === 'NORM');
+
+  const tsBtn = document.getElementById('btnTrigSlope');
+  tsBtn.textContent = `SLOPE: ${scope.trig.slope}`;
+  tsBtn.classList.toggle('pressed', scope.trig.slope === '-');
+
+  document.querySelectorAll('#trigCoupSwitch .slide-opt').forEach(el => {
+    const val = el.textContent.startsWith('HF') ? 'HF' : el.textContent;
+    el.classList.toggle('active', val === scope.trig.coupling);
+  });
+  document.querySelectorAll('#trigSrcSwitch .slide-opt').forEach(el => {
+    el.classList.toggle('active', el.textContent === scope.trig.source);
+  });
+
+  // BNC connection visual indicators
+  const afgUsed = (scope.ch1.source === 'AFG' || scope.ch2.source === 'AFG');
+  const calUsed = (scope.ch1.source === 'CAL' || scope.ch2.source === 'CAL');
+  document.getElementById('afgMainBnc').classList.toggle('connected', afgUsed);
+  document.getElementById('calTerminal').classList.toggle('active', calUsed);
+  document.getElementById('scopeCh1Bnc').classList.toggle('connected', scope.ch1.source !== 'OPEN');
+  document.getElementById('scopeCh2Bnc').classList.toggle('connected', scope.ch2.source !== 'OPEN');
+}
+
+// ===================== SIGNAL PHYSICS & WAVEFORM ENGINE =====================
+function sampleSourceRaw(sourceName, t) {
+  if (sourceName === 'OPEN') return { v: 0, dc: 0, vpp: 0, freq: 0, active: false };
+
+  if (sourceName === 'CAL') {
+    // CAL 2Vp-p, 1kHz square wave (0V to +2V)
+    const freq = 1000;
+    const phase = ((t * freq) % 1 + 1) % 1;
+    const v = phase < 0.5 ? 2.0 : 0.0;
+    return { v, dc: 1.0, vpp: 2.0, freq, active: true, wave: 'SQUARE' };
+  }
+
+  if (sourceName === 'AFG') {
+    if (!afg.power || !afg.output) {
+      return { v: 0, dc: 0, vpp: 0, freq: 0, active: false };
+    }
+    // Load factor: High-Z scope (1MOhm) sees 2x voltage if AFG expects 50Ohm load
+    const loadMult = afg.load === '50Ω' ? 2.0 : 1.0;
+    const vpp = afg.amplVpp * loadMult;
+    const amp = vpp / 2;
+    const dc = afg.offset * loadMult;
+    const freq = afg.freq;
+    const phase = ((t * freq) % 1 + 1) % 1;
+
+    let ac = 0;
+    if (afg.wave === 'SINE') {
+      ac = amp * Math.sin(2 * Math.PI * phase);
+    } else if (afg.wave === 'SQUARE') {
+      const dutyFrac = afg.duty / 100;
+      ac = phase < dutyFrac ? amp : -amp;
+    } else if (afg.wave === 'TRIANGLE') {
+      ac = phase < 0.5 ? (-amp + 4 * amp * phase) : (amp - 4 * amp * (phase - 0.5));
+    }
+    return { v: ac + dc, dc, vpp, freq, active: true, wave: afg.wave };
+  }
+
+  return { v: 0, dc: 0, vpp: 0, freq: 0, active: false };
+}
+
+function getChannelVoltageAt(chKey, t) {
+  const ch = scope[chKey];
+  if (ch.coupling === 'GND') return { v: 0, freq: 0, vpp: 0, active: false };
+  const raw = sampleSourceRaw(ch.source, t);
+  let v = raw.v / ch.probe;
+  let dc = raw.dc / ch.probe;
+  if (ch.coupling === 'AC') {
+    v = v - dc;
+  }
+  if (chKey === 'ch2' && ch.inv) v = -v;
+  return { v, freq: raw.freq, vpp: raw.vpp / ch.probe, active: raw.active, wave: raw.wave };
+}
+
+function computeTriggerOffset(timePerDivEff, freePhase) {
+  const src = scope.trig.source;
+  let chKey = src === 'CH2' ? 'ch2' : 'ch1';
+  if (src === 'EXT') return { locked: false, t0: freePhase };
+
+  if (src === 'LINE') {
+    const f = 50;
+    const period = 1 / f;
+    const target = clamp(scope.trig.level * 0.5, -1, 1);
+    let ang = Math.asin(target);
+    if (scope.trig.slope === '-') ang = Math.PI - ang;
+    return { locked: true, t0: (ang / (2 * Math.PI)) * period };
+  }
+
+  const ch = scope[chKey];
+  const raw = sampleSourceRaw(ch.source, 0);
+  if (ch.coupling === 'GND' || !raw.active || raw.vpp <= 0) {
+    return { locked: false, t0: freePhase };
+  }
+
+  const vPerDiv = VOLT_STEPS[ch.voltIdx].val / ch.varGain;
+  // Convert trigger level (in divisions around center 0) to volts
+  const trigVolts = scope.trig.level * vPerDiv;
+  const info = getChannelVoltageAt(chKey, 0);
+
+  // Peak bounds of signal on screen (including ch.pos shift or trigger on signal)
+  const centerOffset = (ch.coupling === 'DC' && scope.trig.coupling === 'DC')
+    ? (raw.dc / ch.probe) * (chKey === 'ch2' && ch.inv ? -1 : 1)
+    : 0;
+  const halfAmp = info.vpp / 2;
+  const minV = centerOffset - halfAmp;
+  const maxV = centerOffset + halfAmp;
+
+  // Check if trigger level is within waveform swing (plus pos offset)
+  const effectiveTrig = trigVolts - ch.pos * vPerDiv;
+  if (effectiveTrig < minV - 1e-6 || effectiveTrig > maxV + 1e-6) {
+    return { locked: false, t0: freePhase };
+  }
+
+  // Solve phase where waveform crosses effectiveTrig with desired slope
+  const period = 1 / info.freq;
+  const norm = clamp((effectiveTrig - centerOffset) / Math.max(1e-9, halfAmp), -1, 1);
+  let phase = 0;
+
+  if (raw.wave === 'SINE') {
+    let a = Math.asin(norm);
+    if (scope.trig.slope === '-') a = Math.PI - a;
+    phase = ((a / (2 * Math.PI)) % 1 + 1) % 1;
+  } else if (raw.wave === 'SQUARE') {
+    phase = scope.trig.slope === '+' ? 0.0 : (raw.source === 'AFG' ? afg.duty / 100 : 0.5);
+  } else {
+    // TRIANGLE
+    if (scope.trig.slope === '+') {
+      phase = (norm + 1) * 0.25;
+    } else {
+      phase = 0.5 + (1 - norm) * 0.25;
+    }
+  }
+  return { locked: true, t0: phase * period };
+}
+
+// ===================== CRT RENDERER =====================
+let freeRunTime = 0;
+let lastFrameMs = performance.now();
+
+function drawGraticule(ctx, W, H, isThumb = false) {
+  // Deep blue CRT background
+  const grad = ctx.createRadialGradient(W/2, H/2, W*0.08, W/2, H/2, W*0.75);
+  grad.addColorStop(0, '#1e698a');
+  grad.addColorStop(1, '#0e364a');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  if (!scope.power && !isThumb) {
+    ctx.fillStyle = '#0a1922';
+    ctx.fillRect(0, 0, W, H);
+    return;
+  }
+
+  const divX = W / 10;
+  const divY = H / 8;
+
+  ctx.strokeStyle = 'rgba(7, 25, 36, 0.72)';
+  ctx.lineWidth = isThumb ? 0.7 : 1;
+
+  for (let i = 1; i < 10; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i * divX, 0);
+    ctx.lineTo(i * divX, H);
+    ctx.stroke();
+  }
+  for (let j = 1; j < 8; j++) {
+    ctx.beginPath();
+    ctx.moveTo(0, j * divY);
+    ctx.lineTo(W, j * divY);
+    ctx.stroke();
+  }
+
+  // Center axes with 0.2-div ticks
+  ctx.strokeStyle = 'rgba(5, 18, 28, 0.9)';
+  ctx.lineWidth = isThumb ? 1 : 1.4;
+  ctx.beginPath();
+  ctx.moveTo(0, H/2); ctx.lineTo(W, H/2);
+  ctx.moveTo(W/2, 0); ctx.lineTo(W/2, H);
+  ctx.stroke();
+
+  if (!isThumb) {
+    for (let x = 0; x <= 50; x++) {
+      const px = (x / 50) * W;
+      const tick = (x % 5 === 0) ? 5 : 3;
+      ctx.beginPath();
+      ctx.moveTo(px, H/2 - tick);
+      ctx.lineTo(px, H/2 + tick);
+      ctx.stroke();
+    }
+    for (let y = 0; y <= 40; y++) {
+      const py = (y / 40) * H;
+      const tick = (y % 5 === 0) ? 5 : 3;
+      ctx.beginPath();
+      ctx.moveTo(W/2 - tick, py);
+      ctx.lineTo(W/2 + tick, py);
+      ctx.stroke();
+    }
+
+    // 100%, 90%, 10%, 0% markings like photo
+    ctx.fillStyle = 'rgba(200, 230, 245, 0.45)';
+    ctx.font = '9px monospace';
+    ctx.fillText('100', 4, divY * 1 - 2);
+    ctx.fillText('90', 4, divY * 1.5 - 2);
+    ctx.fillText('10', 4, divY * 6.5 - 2);
+    ctx.fillText('0%', 4, divY * 7 - 2);
+  }
+}
+
+function renderScopeTraceToCanvas(ctx, W, H, isThumb = false) {
+  drawGraticule(ctx, W, H, isThumb);
+  if (!scope.power && !isThumb) return;
+
+  const divX = W / 10;
+  const divY = H / 8;
+
+  const baseTimePerDiv = TIME_STEPS[scope.timeIdx].val;
+  const effTimePerDiv = (baseTimePerDiv * (scope.x10Mag ? 0.1 : 1.0)) / scope.swpVarGain;
+  const totalTime = effTimePerDiv * 10;
+
+  const trigRes = computeTriggerOffset(effTimePerDiv, freeRunTime);
+  scope.trig.locked = trigRes.locked;
+  if (!isThumb) {
+    document.getElementById('trigLockLed').classList.toggle('on', trigRes.locked);
+  }
+
+  // In NORM mode, if not triggered -> blank screen!
+  if (scope.trig.mode === 'NORM' && !trigRes.locked) return;
+
+  const tStart = trigRes.t0 - scope.horizPos * effTimePerDiv;
+
+  // Helper to draw a channel trace
+  function plotChannel(modeType) {
+    const ch1VoltPerDiv = VOLT_STEPS[scope.ch1.voltIdx].val / scope.ch1.varGain;
+    const ch2VoltPerDiv = VOLT_STEPS[scope.ch2.voltIdx].val / scope.ch2.varGain;
+
+    // Check high-frequency dense band condition
+    let sigFreq = 0;
+    if (modeType === 'CH1') sigFreq = getChannelVoltageAt('ch1', 0).freq;
+    else if (modeType === 'CH2') sigFreq = getChannelVoltageAt('ch2', 0).freq;
+    else sigFreq = Math.max(getChannelVoltageAt('ch1', 0).freq, getChannelVoltageAt('ch2', 0).freq);
+
+    const cyclesOnScreen = sigFreq * totalTime;
+
+    ctx.save();
+    // Apply trace rotation around screen center
+    ctx.translate(W/2, H/2);
+    ctx.rotate((scope.traceRot * Math.PI) / 180);
+    ctx.translate(-W/2, -H/2);
+
+    const alpha = clamp(scope.inten, 0.25, 1.0);
+    const blur = (1.0 - scope.focus) * 8 + 4 * scope.inten;
+    ctx.strokeStyle = `rgba(235, 255, 228, ${alpha})`;
+    ctx.fillStyle = `rgba(220, 255, 210, ${alpha * 0.45})`;
+    ctx.lineWidth = isThumb ? 1.5 : (1.7 + (1.0 - scope.focus) * 2.2);
+    ctx.shadowColor = '#9dffb0';
+    ctx.shadowBlur = isThumb ? 3 : blur;
+    ctx.lineJoin = 'round';
+
+    if (cyclesOnScreen > 90) {
+      // Dense waveform band (realistic analog CRT phosphor fill instead of aliasing)
+      let yTop = H/2, yBot = H/2;
+      const samples = 120;
+      let minY = Infinity, maxY = -Infinity;
+      for (let k = 0; k < samples; k++) {
+        const tk = (k / samples) / sigFreq;
+        let divVal = 0;
+        if (modeType === 'CH1') {
+          divVal = getChannelVoltageAt('ch1', tk).v / ch1VoltPerDiv + scope.ch1.pos;
+        } else if (modeType === 'CH2') {
+          divVal = getChannelVoltageAt('ch2', tk).v / ch2VoltPerDiv + scope.ch2.pos;
+        } else {
+          divVal = getChannelVoltageAt('ch1', tk).v / ch1VoltPerDiv + getChannelVoltageAt('ch2', tk).v / ch2VoltPerDiv + scope.ch1.pos + scope.ch2.pos;
+        }
+        const py = H/2 - divVal * divY;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+      }
+      ctx.fillRect(0, minY, W, Math.max(2, maxY - minY));
+      ctx.beginPath();
+      ctx.moveTo(0, minY); ctx.lineTo(W, minY);
+      ctx.moveTo(0, maxY); ctx.lineTo(W, maxY);
+      ctx.stroke();
+    } else {
+      const steps = isThumb ? 320 : 900;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const frac = i / steps;
+        const t = tStart + frac * totalTime;
+        let divVal = 0;
+        if (modeType === 'CH1') {
+          divVal = getChannelVoltageAt('ch1', t).v / ch1VoltPerDiv + scope.ch1.pos;
+        } else if (modeType === 'CH2') {
+          divVal = getChannelVoltageAt('ch2', t).v / ch2VoltPerDiv + scope.ch2.pos;
+        } else {
+          divVal = getChannelVoltageAt('ch1', t).v / ch1VoltPerDiv + getChannelVoltageAt('ch2', t).v / ch2VoltPerDiv + scope.ch1.pos + scope.ch2.pos;
+        }
+        const px = frac * W;
+        const py = H/2 - divVal * divY;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  if (scope.xyMode) {
+    // X-Y Lissajous mode: X = CH1, Y = CH2
+    const ch1VoltPerDiv = VOLT_STEPS[scope.ch1.voltIdx].val / scope.ch1.varGain;
+    const ch2VoltPerDiv = VOLT_STEPS[scope.ch2.voltIdx].val / scope.ch2.varGain;
+    ctx.save();
+    ctx.strokeStyle = `rgba(235, 255, 228, ${scope.inten})`;
+    ctx.lineWidth = isThumb ? 1.5 : 2;
+    ctx.shadowColor = '#9dffb0';
+    ctx.shadowBlur = 5;
+    ctx.beginPath();
+    const spanT = Math.max(0.01, totalTime);
+    for (let i = 0; i <= 600; i++) {
+      const t = (i / 600) * spanT;
+      const xDiv = getChannelVoltageAt('ch1', t).v / ch1VoltPerDiv + scope.horizPos;
+      const yDiv = getChannelVoltageAt('ch2', t).v / ch2VoltPerDiv + scope.ch2.pos;
+      const px = W/2 + xDiv * divX;
+      const py = H/2 - yDiv * divY;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+  } else {
+    if (scope.mode === 'CH1') plotChannel('CH1');
+    else if (scope.mode === 'CH2') plotChannel('CH2');
+    else if (scope.mode === 'DUAL') { plotChannel('CH1'); plotChannel('CH2'); }
+    else if (scope.mode === 'ADD') plotChannel('ADD');
+  }
+
+  // Optional measurement helper overlay
+  if (!isThumb && scope.showOverlay && !scope.xyMode) {
+    const activeCh = scope.mode === 'CH2' ? 'ch2' : 'ch1';
+    const m = computeLiveMetrics(activeCh);
+    if (m.active) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.fillRect(8, 8, 225, 42);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+      ctx.strokeRect(8, 8, 225, 42);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.font = 'bold 11px Consolas, monospace';
+      ctx.fillText(`${activeCh.toUpperCase()}: Tinggi = ${m.heightDiv.toFixed(2)} div | Vpp = ${formatVoltShort(m.vppMeasured)}`, 14, 24);
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(`Lebar 1T = ${m.periodDiv.toFixed(2)} div | f = ${formatFreqShort(m.freqMeasured)}`, 14, 41);
+      ctx.restore();
+    }
+  }
+}
+
+function animationLoop(now) {
+  const dt = (now - lastFrameMs) / 1000;
+  lastFrameMs = now;
+  freeRunTime += dt * 0.015;
+
+  const canvas = document.getElementById('crtCanvas');
+  const ctx = canvas.getContext('2d');
+  renderScopeTraceToCanvas(ctx, canvas.width, canvas.height, false);
+
+  updateLiveMetricsAndChecklist();
+  requestAnimationFrame(animationLoop);
+}
+
+// ===================== METRICS, CHECKLIST & TABLE 8.4 =====================
+function computeLiveMetrics(chKey) {
+  const ch = scope[chKey];
+  const raw = sampleSourceRaw(ch.source, 0);
+  const vPerDivNominal = VOLT_STEPS[ch.voltIdx].val;
+  const tPerDivNominal = TIME_STEPS[scope.timeIdx].val * (scope.x10Mag ? 0.1 : 1);
+
+  if (ch.coupling === 'GND' || !raw.active) {
+    return { active: false, heightDiv: 0, periodDiv: 0, vppMeasured: 0, freqMeasured: 0, vPerDivNominal, tPerDivNominal };
+  }
+
+  const effVpp = raw.vpp / ch.probe;
+  const effVoltPerDiv = vPerDivNominal / ch.varGain;
+  const effTimePerDiv = tPerDivNominal / scope.swpVarGain;
+
+  const heightDiv = effVpp / effVoltPerDiv;
+  const period = 1 / raw.freq;
+  const periodDiv = period / effTimePerDiv;
+
+  // Student reads screen divisions * nominal dial * probe!
+  const vppMeasured = heightDiv * vPerDivNominal * ch.probe;
+  const tMeasured = periodDiv * tPerDivNominal;
+  const freqMeasured = 1 / tMeasured;
+
+  return {
+    active: true,
+    heightDiv,
+    periodDiv,
+    vppMeasured,
+    freqMeasured,
+    tMeasured,
+    vPerDivNominal,
+    tPerDivNominal,
+    probe: ch.probe
+  };
+}
+
+function formatVoltShort(v) {
+  if (v < 0.1) return (v * 1000).toFixed(2) + ' mVpp';
+  return v.toFixed(3) + ' Vpp';
+}
+
+function formatFreqShort(hz) {
+  if (hz >= 1000000) return (hz / 1000000).toFixed(3) + ' MHz';
+  if (hz >= 1000) return (hz / 1000).toFixed(3) + ' kHz';
+  return hz.toFixed(2) + ' Hz';
+}
+
+function updateLiveMetricsAndChecklist() {
+  // Tab 1: Calibration Checklist (Hal. 45)
+  const m1 = computeLiveMetrics('ch1');
+  const steps = [
+    { text: '1. Hubungkan Probe CH1 ke terminal CAL 2Vp-p (1 kHz)', ok: scope.ch1.source === 'CAL' },
+    { text: '2. Pastikan tombol probe pada posisi X1', ok: scope.ch1.probe === 1 },
+    { text: '3. Atur Coupling AC/DC (bukan GND) & Mode ke CH1', ok: scope.ch1.coupling !== 'GND' && scope.mode === 'CH1' },
+    { text: '4. Aktifkan POWER Osiloskop (ON)', ok: scope.power },
+    { text: '5. Atur TIME/DIV = 1 mS dan VOLTS/DIV = 1 V', ok: scope.timeIdx === 8 && scope.ch1.voltIdx === 2 },
+    { text: '6. Kalibrasi tinggi kurva = 2.00 div via VAR. (CAL)', ok: scope.ch1.source === 'CAL' && Math.abs(m1.heightDiv - 2.0) < 0.05 },
+    { text: '7. Kalibrasi lebar 1 periode = 1.00 div via SWP. VAR. (CAL)', ok: scope.ch1.source === 'CAL' && Math.abs(m1.periodDiv - 1.0) < 0.05 }
+  ];
+
+  const clEl = document.getElementById('calChecklist');
+  clEl.innerHTML = steps.map(s => `
+    <div class="step-card ${s.ok ? 'done' : ''}">
+      <span>${s.text}</span>
+      <span class="step-badge">${s.ok ? '✓ SESUAI' : 'BELUM'}</span>
+    </div>
+  `).join('');
+
+  // Tab 3: Live Readouts
+  const chKey = scope.mode === 'CH2' ? 'ch2' : 'ch1';
+  const m = computeLiveMetrics(chKey);
+  const vStep = VOLT_STEPS[scope[chKey].voltIdx];
+  const tStep = TIME_STEPS[scope.timeIdx];
+
+  document.getElementById('liveReadouts').innerHTML = `
+    <div class="readout-card">
+      <h4>Amplitudo Puncak-ke-Puncak (Vpp)</h4>
+      <div class="readout-val">${m.active ? formatVoltShort(m.vppMeasured) : '0.000 Vpp'}</div>
+      <div class="readout-formula">
+        Rumus (Hal. 44): Tinggi (div) × VOLT/DIV × Probe<br>
+        = ${m.heightDiv.toFixed(2)} div × ${vStep.label} ${vStep.unit}/div × X${scope[chKey].probe}
+      </div>
+    </div>
+    <div class="readout-card">
+      <h4>Periode Sinyal (T)</h4>
+      <div class="readout-val">${m.active ? (m.tMeasured * 1000).toFixed(4) + ' ms' : '-'}</div>
+      <div class="readout-formula">
+        Rumus (Hal. 44): Lebar 1 Periode (div) × TIME/DIV<br>
+        = ${m.periodDiv.toFixed(2)} div × ${tStep.label} ${tStep.unit}/div ${scope.x10Mag ? '(÷10 MAG)' : ''}
+      </div>
+    </div>
+    <div class="readout-card">
+      <h4>Frekuensi Sinyal (f)</h4>
+      <div class="readout-val">${m.active ? formatFreqShort(m.freqMeasured) : '-'}</div>
+      <div class="readout-formula">
+        Rumus: f = 1 / T<br>
+        = 1 / ${m.active ? m.tMeasured.toExponential(3) : '0'} s
+      </div>
+    </div>
+    <div class="readout-card">
+      <h4>Status Kalibrasi Alat</h4>
+      <div class="readout-val" style="font-size:15px;">${Math.abs(scope[chKey].varGain - 1) < 0.01 && Math.abs(scope.swpVarGain - 1) < 0.01 ? 'TERKALIBRASI (CAL)' : 'BELUM CAL (UNCAL)'}</div>
+      <div class="readout-formula">
+        Vertical VAR: x${scope[chKey].varGain.toFixed(2)} | SWP VAR: x${scope.swpVarGain.toFixed(2)}<br>
+        (Klik ganda knob VAR / SWP.VAR untuk reset ke titik CAL)
+      </div>
+    </div>
+  `;
+}
+
+// Presets for Calibration & 4 Experiments
+function startCalibrationDrill() {
+  scope.power = true;
+  scope.ch1.source = 'CAL';
+  document.getElementById('ch1SourceSelect').value = 'CAL';
+  scope.mode = 'CH1';
+  scope.ch1.probe = 1;
+  setProbe('ch1', 1);
+  scope.ch1.coupling = 'AC';
+  scope.ch1.voltIdx = 3; // 0.5V
+  scope.timeIdx = 7;     // 2mS
+  scope.ch1.varGain = 0.72;
+  scope.swpVarGain = 1.35;
+  scope.traceRot = 2.5;
+  updateScopeUI();
+}
+
+function autoCalibrateScope() {
+  scope.power = true;
+  scope.ch1.source = 'CAL';
+  document.getElementById('ch1SourceSelect').value = 'CAL';
+  scope.mode = 'CH1';
+  setProbe('ch1', 1);
+  scope.ch1.coupling = 'AC';
+  scope.ch1.voltIdx = 2; // 1 V/div
+  scope.timeIdx = 8;     // 1 mS/div
+  scope.ch1.varGain = 1.0;
+  scope.swpVarGain = 1.0;
+  scope.ch1.pos = 0.0;
+  scope.horizPos = 0.0;
+  scope.traceRot = 0.0;
+  scope.x10Mag = false;
+  scope.xyMode = false;
+  scope.trig.level = 0.0;
+  updateScopeUI();
+}
+
+function loadExperiment(n) {
+  afg.power = true;
+  afg.output = true;
+  afg.offset = 0.0;
+  afg.duty = 50.0;
+  afg.load = 'High-Z';
+  afg.amplUnit = 'Vpp';
+
+  scope.power = true;
+  scope.ch1.source = 'AFG';
+  document.getElementById('ch1SourceSelect').value = 'AFG';
+  scope.mode = 'CH1';
+  setProbe('ch1', 1);
+  scope.ch1.coupling = 'AC';
+  scope.ch1.varGain = 1.0;
+  scope.swpVarGain = 1.0;
+  scope.ch1.pos = 0.0;
+  scope.horizPos = 0.0;
+  scope.x10Mag = false;
+  scope.xyMode = false;
+
+  if (n === 1) {
+    // Sinus 150 Hz, 5 Vpp (Persis foto!)
+    afg.wave = 'SINE'; afg.freq = 150; afg.amplVpp = 5.0;
+    scope.ch1.voltIdx = 2; // 1 V/div -> 5 div
+    scope.timeIdx = 8;     // 1 ms/div -> 6.67 div
+    scope.trig.slope = '-';
+    scope.trig.level = 2.3;
+  } else if (n === 2) {
+    // Sinus 2 kHz, 5 mVpp
+    afg.wave = 'SINE'; afg.freq = 2000; afg.amplVpp = 0.005;
+    scope.ch1.voltIdx = 9; // 5 mV/div -> 1 div
+    scope.timeIdx = 10;    // 0.2 ms/div -> 2.5 div
+    scope.trig.slope = '+';
+    scope.trig.level = 0;
+  } else if (n === 3) {
+    // Kotak 100 kHz, 5 Vpp
+    afg.wave = 'SQUARE'; afg.freq = 100000; afg.amplVpp = 5.0;
+    scope.ch1.voltIdx = 2; // 1 V/div -> 5 div
+    scope.timeIdx = 15;    // 5 us/div -> 2 div
+    scope.trig.slope = '+';
+    scope.trig.level = 0;
+  } else if (n === 4) {
+    // Segitiga 650 Hz, 25 mVpp
+    afg.wave = 'TRIANGLE'; afg.freq = 650; afg.amplVpp = 0.025;
+    scope.ch1.voltIdx = 9; // 5 mV/div -> 5 div
+    scope.timeIdx = 9;     // 0.5 ms/div -> 3.08 div
+    scope.trig.slope = '+';
+    scope.trig.level = 0;
+  }
+  updateAfgUI();
+  updateScopeUI();
+}
+
+function saveToTable(n) {
+  const m = computeLiveMetrics('ch1');
+  const vStep = VOLT_STEPS[scope.ch1.voltIdx];
+  const tStep = TIME_STEPS[scope.timeIdx];
+
+  document.getElementById(`row${n}Settings`).innerHTML =
+    `Volt/Div = <strong>${vStep.label} ${vStep.unit}</strong><br>` +
+    `Time/Div = <strong>${tStep.label} ${tStep.unit}</strong><br>` +
+    `Coupling = ${scope.ch1.coupling} | Probe = X${scope.ch1.probe}`;
+
+  document.getElementById(`row${n}Calc`).innerHTML =
+    `Tinggi = <strong>${m.heightDiv.toFixed(2)} div</strong> → Vpp = <strong>${formatVoltShort(m.vppMeasured)}</strong><br>` +
+    `Lebar 1T = <strong>${m.periodDiv.toFixed(2)} div</strong> → T = ${(m.tMeasured*1000).toFixed(3)} ms<br>` +
+    `Frekuensi Terukur = <strong>${formatFreqShort(m.freqMeasured)}</strong>`;
+
+  const thumb = document.getElementById(`thumb${n}`);
+  const tctx = thumb.getContext('2d');
+  renderScopeTraceToCanvas(tctx, thumb.width, thumb.height, true);
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ===================== INIT =====================
+document.getElementById('ch1SourceSelect').addEventListener('change', (e) => {
+  scope.ch1.source = e.target.value;
+  updateScopeUI();
+});
+document.getElementById('ch2SourceSelect').addEventListener('change', (e) => {
+  scope.ch2.source = e.target.value;
+  updateScopeUI();
+});
+
+buildVoltDial('ch1VoltDial', 'ch1VoltKnob', 'ch1');
+buildVoltDial('ch2VoltDial', 'ch2VoltKnob', 'ch2');
+buildTimeDial();
+bindContinuousKnobs();
+
+// Start in exact photo condition (Sinus 150Hz, 5Vpp, 1V/div, 1ms/div, negative slope near peak)
+scope.trig.slope = '-';
+scope.trig.level = 2.3;
+updateAfgUI();
+updateScopeUI();
+requestAnimationFrame(animationLoop);
+</script>
+</body>
+</html>
